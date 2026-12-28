@@ -20,8 +20,16 @@ The compiler says "The method compareTo(T) is undefined for the type T". It is r
 
 **Q1.** Compiler message for the wrongly ordered pipeline, and what it means:
 
+The compiler says "The method trim() is undefined for the type Integer". After the length step the value is an Integer, not a String, and Integer has no trim(). The compiler finds the wrong order before the program runs.
+
 **Q2.** Why does `then` need its own type parameter `S`? Why is `R` not enough?
+
+R is the type the pipeline gives now, but a new step can change it to a different type. S is the output type of the new step, so the result is a Pipeline<T, S>. With only R, every step would have to return the same type, and we could not go from String to Integer.
 
 **Q3.** What would go wrong if `then` changed the current pipeline and returned `this`?
 
+Two pipelines made from the same base would affect each other. For example, if base adds 1 and we call base.then(n -> n * 2), base itself would also double. Then base.execute(5) would return 12 instead of 6.
+
 **Q4.** The `List<Transformer<?, ?>>` design: where is a cast needed, and what is lost?
+
+They need a cast in execute, when they pass the result of one step to the next, and when they return the final result as R. The compiler can no longer check that the output of one step fits the input of the next. A wrong order would only fail at run time with a ClassCastException.
